@@ -32,7 +32,7 @@ func main() {
 	if toAddress == "" {
 		log.Fatal("TO_ADDRESS environment variable is required")
 	}
-	
+
 	if !crypto.IsValidAddress(toAddress) {
 		log.Fatal("Invalid TO_ADDRESS format")
 	}
@@ -143,7 +143,7 @@ func main() {
 	}
 
 	tx := transaction.NewTransaction(txParams)
-	
+
 	signer := signer.NewSigner(chainID)
 	signedTx, err := signer.SignTransaction(tx, privateKey)
 	if err != nil {
@@ -159,7 +159,7 @@ func main() {
 	fmt.Printf("To: %s\n", toAddress)
 	fmt.Printf("Amount (Wei): %s\n", amount.String())
 	fmt.Printf("Gas Limit: %d\n", gasLimit)
-	
+
 	if useEIP1559 {
 		fmt.Printf("EIP-1559 Transaction:\n")
 		fmt.Printf("Max Fee Per Gas: %s\n", gasFeeCap.String())
@@ -168,7 +168,7 @@ func main() {
 		fmt.Printf("Legacy Transaction:\n")
 		fmt.Printf("Gas Price: %s\n", gasPrice.String())
 	}
-	
+
 	fmt.Printf("Chain ID: %s\n", chainID.String())
 	fmt.Printf("Nonce: %d\n", nonce)
 	fmt.Printf("\nSigned transaction hash: %s\n", signedTx.Hash().Hex())
