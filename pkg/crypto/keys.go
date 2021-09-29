@@ -2,7 +2,6 @@ package crypto
 
 import (
 	"crypto/ecdsa"
-	"crypto/rand"
 	"encoding/hex"
 	"errors"
 
@@ -14,8 +13,16 @@ func GeneratePrivateKey() (*ecdsa.PrivateKey, error) {
 }
 
 func PrivateKeyFromHex(hexKey string) (*ecdsa.PrivateKey, error) {
+	if hexKey == "" {
+		return nil, errors.New("private key cannot be empty")
+	}
+	
 	if len(hexKey) == 66 && hexKey[:2] == "0x" {
 		hexKey = hexKey[2:]
+	}
+	
+	if len(hexKey) != 64 {
+		return nil, errors.New("private key must be 64 hex characters")
 	}
 	
 	keyBytes, err := hex.DecodeString(hexKey)
