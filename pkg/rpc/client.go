@@ -1,0 +1,52 @@
+package rpc
+
+import (
+	"context"
+	"fmt"
+	"math/big"
+
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/ethclient"
+)
+
+type Client struct {
+	client *ethclient.Client
+}
+
+func NewClient(rpcURL string) (*Client, error) {
+	client, err := ethclient.Dial(rpcURL)
+	if err != nil {
+		return nil, fmt.Errorf("failed to connect to RPC: %w", err)
+	}
+	
+	return &Client{client: client}, nil
+}
+
+func (c *Client) GetNonce(address string) (uint64, error) {
+	addr := common.HexToAddress(address)
+	nonce, err := c.client.PendingNonceAt(context.Background(), addr)
+	if err != nil {
+		return 0, fmt.Errorf("failed to get nonce: %w", err)
+	}
+	return nonce, nil
+}
+
+func (c *Client) GetGasPrice() (*big.Int, error) {
+	gasPrice, err := c.client.SuggestGasPrice(context.Background())
+	if err != nil {
+		return nil, fmt.Errorf("failed to get gas price: %w", err)
+	}
+	return gasPrice, nil
+}
+
+func (c *Client) GetChainID() (*big.Int, error) {
+	chainID, err := c.client.ChainID(context.Background())
+	if err != nil {
+		return nil, fmt.Errorf("failed to get chain ID: %w", err)
+	}
+	return chainID, nil
+}
+
+func (c *Client) Close() {
+	c.client.Close()
+}
