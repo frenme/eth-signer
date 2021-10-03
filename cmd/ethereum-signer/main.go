@@ -6,8 +6,10 @@ import (
 	"math/big"
 	"os"
 	"strconv"
+	"strings"
 
 	"ethereum-signer/pkg/crypto"
+	"ethereum-signer/pkg/rpc"
 	"ethereum-signer/pkg/signer"
 	"ethereum-signer/pkg/transaction"
 
@@ -68,12 +70,46 @@ func main() {
 	chainID := new(big.Int)
 	chainID.SetString(chainIDStr, 10)
 
+	var nonce uint64 = 0
+	autoNonce := strings.ToLower(os.Getenv("AUTO_NONCE")) == "true"
+	autoGasPrice := strings.ToLower(os.Getenv("AUTO_GAS_PRICE")) == "true"
+	rpcURL := os.Getenv("RPC_URL")
+
+	if (autoNonce || autoGasPrice) && rpcURL != "" {
+		client, err := rpc.NewClient(rpcURL)
+		if err != nil {
+			log.Printf("Warning: Failed to connect to RPC: %v", err)
+		} else {
+			defer client.Close()
+
+			if autoNonce {
+				fetchedNonce, err := client.GetNonce(fromAddress)
+				if err != nil {
+					log.Printf("Warning: Failed to get nonce from RPC: %v", err)
+				} else {
+					nonce = fetchedNonce
+					fmt.Printf("Auto-fetched nonce: %d\n", nonce)
+				}
+			}
+
+			if autoGasPrice {
+				fetchedGasPrice, err := client.GetGasPrice()
+				if err != nil {
+					log.Printf("Warning: Failed to get gas price from RPC: %v", err)
+				} else {
+					gasPrice = fetchedGasPrice
+					fmt.Printf("Auto-fetched gas price: %s\n", gasPrice.String())
+				}
+			}
+		}
+	}
+
 	txParams := transaction.TxParams{
 		To:       toAddress,
 		Value:    amount,
 		GasLimit: gasLimit,
 		GasPrice: gasPrice,
-		Nonce:    0,
+		Nonce:    nonce,
 		ChainID:  chainID,
 	}
 
@@ -96,7 +132,7 @@ func main() {
 	fmt.Printf("Gas Limit: %d\n", gasLimit)
 	fmt.Printf("Gas Price: %s\n", gasPrice.String())
 	fmt.Printf("Chain ID: %s\n", chainID.String())
-	fmt.Printf("Nonce: %d\n", 0)
+	fmt.Printf("Nonce: %d\n", nonce)
 	fmt.Printf("\nSigned transaction hash: %s\n", signedTx.Hash().Hex())
 	fmt.Printf("Serialized transaction (RLP hex): %s\n", serializedTx)
 }
