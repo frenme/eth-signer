@@ -8,16 +8,32 @@ import (
 )
 
 type TxParams struct {
-	To       string
-	Value    *big.Int
-	GasLimit uint64
-	GasPrice *big.Int
-	Nonce    uint64
-	ChainID  *big.Int
+	To             string
+	Value          *big.Int
+	GasLimit       uint64
+	GasPrice       *big.Int
+	GasFeeCap      *big.Int
+	GasTipCap      *big.Int
+	Nonce          uint64
+	ChainID        *big.Int
+	IsEIP1559      bool
 }
 
 func NewTransaction(params TxParams) *types.Transaction {
 	to := common.HexToAddress(params.To)
+	
+	if params.IsEIP1559 {
+		return types.NewTx(&types.DynamicFeeTx{
+			ChainID:   params.ChainID,
+			Nonce:     params.Nonce,
+			GasTipCap: params.GasTipCap,
+			GasFeeCap: params.GasFeeCap,
+			Gas:       params.GasLimit,
+			To:        &to,
+			Value:     params.Value,
+			Data:      nil,
+		})
+	}
 	
 	return types.NewTransaction(
 		params.Nonce,
