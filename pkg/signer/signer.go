@@ -20,7 +20,15 @@ func NewSigner(chainID *big.Int) *Signer {
 }
 
 func (s *Signer) SignTransaction(tx *types.Transaction, privateKey *ecdsa.PrivateKey) (*types.Transaction, error) {
-	signer := types.NewEIP155Signer(s.chainID)
+	var signer types.Signer
+	
+	switch tx.Type() {
+	case types.DynamicFeeTxType:
+		signer = types.NewLondonSigner(s.chainID)
+	default:
+		signer = types.NewEIP155Signer(s.chainID)
+	}
+	
 	return types.SignTx(tx, signer, privateKey)
 }
 
