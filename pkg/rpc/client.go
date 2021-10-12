@@ -2,11 +2,15 @@ package rpc
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
 	"math/big"
+	"strings"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/ethereum/go-ethereum/rlp"
 )
 
 type Client struct {
@@ -45,6 +49,30 @@ func (c *Client) GetChainID() (*big.Int, error) {
 		return nil, fmt.Errorf("failed to get chain ID: %w", err)
 	}
 	return chainID, nil
+}
+
+func (c *Client) SendTransaction(signedTxHex string) (string, error) {
+	if strings.HasPrefix(signedTxHex, "0x") {
+		signedTxHex = signedTxHex[2:]
+	}
+	
+	txBytes, err := hex.DecodeString(signedTxHex)
+	if err != nil {
+		return "", fmt.Errorf("failed to decode transaction hex: %w", err)
+	}
+	
+	var tx types.Transaction
+	err = rlp.DecodeBytes(txBytes, &tx)
+	if err != nil {
+		return "", fmt.Errorf("failed to decode transaction: %w", err)
+	}
+	
+	err = c.client.SendTransaction(context.Background(), &tx)
+	if err != nil {
+		return "", fmt.Errorf("failed to send transaction: %w", err)
+	}
+	
+	return tx.Hash().Hex(), nil
 }
 
 func (c *Client) Close() {
