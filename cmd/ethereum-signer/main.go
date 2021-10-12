@@ -91,6 +91,7 @@ func main() {
 	var nonce uint64 = 0
 	autoNonce := strings.ToLower(os.Getenv("AUTO_NONCE")) == "true"
 	autoGasPrice := strings.ToLower(os.Getenv("AUTO_GAS_PRICE")) == "true"
+	shouldSend := strings.ToLower(os.Getenv("SEND_TRANSACTION")) == "true"
 	rpcURL := os.Getenv("RPC_URL")
 
 	if (autoNonce || autoGasPrice) && rpcURL != "" {
@@ -165,4 +166,24 @@ func main() {
 	fmt.Printf("Nonce: %d\n", nonce)
 	fmt.Printf("\nSigned transaction hash: %s\n", signedTx.Hash().Hex())
 	fmt.Printf("Serialized transaction (RLP hex): %s\n", serializedTx)
+
+	if shouldSend && rpcURL != "" {
+		fmt.Printf("\nSending transaction...\n")
+		client, err := rpc.NewClient(rpcURL)
+		if err != nil {
+			log.Printf("Failed to connect to RPC for sending: %v", err)
+			return
+		}
+		defer client.Close()
+
+		txHash, err := client.SendTransaction(serializedTx)
+		if err != nil {
+			log.Printf("Failed to send transaction: %v", err)
+			return
+		}
+
+		fmt.Printf("Transaction sent! Hash: %s\n", txHash)
+	} else {
+		fmt.Printf("\nTransaction not sent. To send, set SEND_TRANSACTION=true and provide RPC_URL\n")
+	}
 }
