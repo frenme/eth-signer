@@ -40,3 +40,14 @@ func PrivateKeyToHex(privateKey *ecdsa.PrivateKey) string {
 func GetPublicKeyAddress(privateKey *ecdsa.PrivateKey) string {
 	return crypto.PubkeyToAddress(privateKey.PublicKey).Hex()
 }
+
+func IsValidAddress(address string) bool {
+	if len(address) != 42 {
+		return false
+	}
+	if address[:2] != "0x" {
+		return false
+	}
+	_, err := hex.DecodeString(address[2:])
+	return err == nil
+}

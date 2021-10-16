@@ -31,6 +31,10 @@ func main() {
 	if toAddress == "" {
 		log.Fatal("TO_ADDRESS environment variable is required")
 	}
+	
+	if !crypto.IsValidAddress(toAddress) {
+		log.Fatal("Invalid TO_ADDRESS format")
+	}
 
 	amountWei := os.Getenv("AMOUNT_WEI")
 	if amountWei == "" {
