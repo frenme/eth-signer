@@ -74,6 +74,7 @@ func main() {
 	}
 
 	fromAddress := crypto.GetPublicKeyAddress(privateKey)
+	fmt.Printf("=== Ethereum Transaction Signer ===\n")
 	fmt.Printf("From address: %s\n", fromAddress)
 
 	amount := new(big.Int)
@@ -152,7 +153,7 @@ func main() {
 		log.Fatal("Failed to serialize transaction:", err)
 	}
 
-	fmt.Printf("Transaction details:\n")
+	fmt.Printf("\n=== Transaction Details ===\n")
 	fmt.Printf("To: %s\n", toAddress)
 	fmt.Printf("Amount (Wei): %s\n", amount.String())
 	fmt.Printf("Gas Limit: %d\n", gasLimit)
