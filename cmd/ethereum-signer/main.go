@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"ethereum-signer/internal/version"
 	"ethereum-signer/pkg/crypto"
 	"ethereum-signer/pkg/rpc"
 	"ethereum-signer/pkg/signer"
@@ -74,7 +75,7 @@ func main() {
 	}
 
 	fromAddress := crypto.GetPublicKeyAddress(privateKey)
-	fmt.Printf("=== Ethereum Transaction Signer ===\n")
+	fmt.Printf("=== Ethereum Transaction Signer v%s ===\n", version.GetVersion())
 	fmt.Printf("From address: %s\n", fromAddress)
 
 	amount := new(big.Int)
