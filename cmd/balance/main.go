@@ -56,6 +56,7 @@ func main() {
 
 	ethBalance := new(big.Float).Quo(new(big.Float).SetInt(balance), big.NewFloat(1e18))
 
+	fmt.Printf("=== Ethereum Balance Checker ===\n")
 	fmt.Printf("Address: %s\n", address)
 	fmt.Printf("Balance: %s ETH\n", ethBalance.String())
 	fmt.Printf("Balance (Wei): %s\n", balance.String())
