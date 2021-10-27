@@ -32,7 +32,7 @@ func main() {
 		log.Fatal("Failed to decode transaction:", err)
 	}
 
-	fmt.Printf("Transaction Details:\n")
+	fmt.Printf("=== Transaction Decoder ===\n")
 	fmt.Printf("Hash: %s\n", tx.Hash().Hex())
 	fmt.Printf("Type: %d\n", tx.Type())
 	fmt.Printf("Nonce: %d\n", tx.Nonce())
