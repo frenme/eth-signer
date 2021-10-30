@@ -101,6 +101,7 @@ func main() {
 	rpcURL := os.Getenv("RPC_URL")
 
 	if (autoNonce || autoGasPrice) && rpcURL != "" {
+		fmt.Printf("Connecting to RPC: %s\n", rpcURL)
 		client, err := rpc.NewClient(rpcURL)
 		if err != nil {
 			log.Printf("Warning: Failed to connect to RPC: %v", err)
