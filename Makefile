@@ -1,4 +1,4 @@
-.PHONY: build clean run keygen balance decode all
+.PHONY: build clean run keygen balance decode all test
 
 BINARY_NAME=ethereum-signer
 KEYGEN_BINARY=keygen
@@ -22,6 +22,9 @@ decode:
 	go build -o $(DECODE_BINARY) $(DECODE_PATH)
 
 all: build keygen balance decode
+
+test:
+	go test ./...
 
 clean:
 	rm -f $(BINARY_NAME) $(KEYGEN_BINARY) $(BALANCE_BINARY) $(DECODE_BINARY)
